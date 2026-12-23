@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>Подключение ВКонтакте</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#edf3fa;color:#17283e;font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}main{width:min(100%,520px);border:1px solid #d5e0ec;border-radius:20px;padding:36px;background:#fff;box-shadow:0 12px 40px #24466a14}h1{font-size:clamp(24px,5vw,32px);line-height:1.2;letter-spacing:-.03em;margin:16px 0 12px}.symbol{display:grid;place-items:center;width:50px;height:50px;background:#e6f0ff;color:#1768ce;border-radius:14px;font-size:26px;font-weight:700}p{margin:0 0 16px}.help{font-size:14px;color:#516278;margin-bottom:0}button{width:100%;border:0;border-radius:10px;padding:15px 20px;font:inherit;font-weight:600;background:#1768ce;color:#fff;cursor:pointer;margin:4px 0 18px}button:hover{background:#1159b5}button:focus-visible{outline:3px solid #85baff;outline-offset:3px}button[hidden]{display:none}code{overflow-wrap:anywhere}#notice{color:#235f3d;min-height:24px;margin:0 0 8px}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="symbol" aria-hidden="true">VK</div>
+    <h1 id="heading">Подключение ВКонтакте</h1>
+    <p id="status">Технический адрес для авторизации собственного инструмента управления сообществами.</p>
+    <button id="copy" type="button" hidden>Скопировать ответ для локальной программы</button>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <p class="help">Не передавайте ключи, пароли и данные авторизации в чат. Код не сохраняется этой страницей в браузере и не отправляется дополнительными сетевыми запросами. Адрес перенаправления обрабатывается HTTPS-хостингом.</p>
+  </main>
+  <script>
+    (()=>{
+      const callback=window.location.href;
+      const url=new URL(callback);
+      const query=url.searchParams;
+      const fragment=new URLSearchParams(url.hash.slice(1));
+      const hasCode=query.has('code');
+      const hasError=query.has('error')||fragment.has('error');
+      const copy=document.getElementById('copy');
+      const notice=document.getElementById('notice');
+      if(url.search||url.hash){history.replaceState(null,'',url.pathname)}
+      if(hasCode&&!hasError){
+        document.getElementById('heading').textContent='Ответ ВКонтакте получен';
+        document.getElementById('status').textContent='Скопируйте ответ только в локальный инструмент, который инициировал авторизацию. Проверка и обмен кода выполняются на компьютере.';
+        copy.hidden=false;
+        copy.addEventListener('click',async()=>{
+          try{await navigator.clipboard.writeText(callback);notice.textContent='Ответ скопирован. Не вставляйте его в чат.'}
+          catch{notice.textContent='Не удалось скопировать. Повторите авторизацию в браузере с разрешённым буфером обмена.'}
+        });
+      }else if(hasError){
+        document.getElementById('heading').textContent='Авторизация не завершена';
+        document.getElementById('status').textContent='Вернитесь в локальный инструмент и проверьте параметры авторизации ВКонтакте.';
+      }
+    })();
+  </script>
+</body>
+</html>
+
